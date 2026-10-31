@@ -25,10 +25,11 @@ TO = "https://railfromokayama2.com/2026/05/06/guide-to-weakly-air-conditioned-wo
 KS = "https://mina369.com/%E5%BC%B1%E5%86%B7%E8%BB%8A%E3%81%AE%E8%BB%8A%E4%B8%A1%E3%81%AF%E3%81%A9%E3%81%93%EF%BC%9F%E4%BD%95%E8%BB%8A%E4%B8%A1%E7%9B%AE%EF%BC%9F/"
 JX = "https://x.com/JRE_MALL/status/1803696199071072695"
 AK = "https://ameblo.jp/akupon/entry-12173714357.html"
+JC = "https://jr-central.co.jp/news/release/_pdf/000045595.pdf"
 KSW = "https://ksweb.org/article/2025/e003045.php"
 
-def R(cars, src, conf, note=""):
-    return {"cars": cars, "source": src, "confidence": conf, "note": note}
+def R(cars, src, conf, note="", checked="2026-10-24"):
+    return {"cars": cars, "source": src, "confidence": conf, "note": note, "checked": checked}
 
 rules = {
  # 東急（公式）
@@ -128,6 +129,10 @@ rules = {
  "OsakaMetro谷町線": R([["全列車", "5号車"]], KS, "公式以外"),
  "OsakaMetro四つ橋線": R([["全列車", "5号車"]], KS, "公式以外"),
  "OsakaMetro中央線": R([["全列車", "2号車"]], KS, "公式以外"),
+ # 東海道・山陽新幹線（公式、試験導入のみ）
+ **{n: R([["ひかり（16両）", "3号車（自由席）"]], JC, "公式",
+    "夏の試験導入のみ（2026年は7月1日〜8月31日）。のぞみ・こだま、試験期間外は弱冷房車なし", "2026-11-01")
+    for n in ["東海道新幹線", "山陽新幹線"]},
 }
 
 # JR西日本（公式・会社共通ルール）
@@ -141,7 +146,7 @@ for name, r in rules.items():
     code = by_name.get(name)
     if not code: missing.append(name); continue
     l = lines[code]
-    out[code] = {"line": name, "company": comp.get(l['company_code']), **r, "checked": "2026-10-24"}
+    out[code] = {"line": name, "company": comp.get(l['company_code']), **r}
 if missing: print("MISSING", missing)
 json.dump(out, open(OUT, 'w'), ensure_ascii=False, indent=1)
 print(len(out), "lines")
